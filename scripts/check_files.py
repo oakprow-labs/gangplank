@@ -50,8 +50,9 @@ def entries(*listing):
     """The path, mode and blob of every file in one of git's listings."""
     for entry in git(*listing, "-z").decode().split("\0")[:-1]:
         info, path = entry.split("\t", 1)
-        mode, blob = info.split()[:2]
-        yield path, mode, blob
+        mode, *rest = info.split()
+        # ls-files gives the blob and a stage number, ls-tree a type and the blob.
+        yield path, mode, max(rest, key=len)
 
 
 def main(argv):
@@ -59,7 +60,7 @@ def main(argv):
     now = dict.fromkeys(entries("ls-files", "--stage"), "")
     past = {}
     for commit in git("rev-list", "--reverse", "HEAD", f"^{base}").decode().split():
-        for entry in entries("ls-tree", "-r", "--format=%(objectmode) %(objectname)%x09%(path)", commit):
+        for entry in entries("ls-tree", "-r", commit):
             past.setdefault(entry, f", in commit {commit}: start a new branch without it")
     bad = 0
     for (path, mode, blob), where in [*now.items(), *past.items()]:
