@@ -18,12 +18,12 @@ Your commits must use an email address that belongs to your GitHub account. You 
 
 ## Checks
 
-CI runs these. The first three need only Python 3.12 or newer; none needs Open CASCADE.
+CI runs these. The first three need only git and Python 3.12 or newer; none needs Open CASCADE.
 
 ```
 python3 -m unittest discover -s scripts
 python3 scripts/progress_map.py --check
-python3 scripts/check_files.py
+python3 scripts/check_files.py origin/gpullela/dev
 ruff format --check
 ruff check
 ```
@@ -38,3 +38,5 @@ The version of [ruff](https://docs.astral.sh/ruff/) is in [ci.yml](.github/workf
 - Code from rcad-kernel, or copied from any other project. The one exception is the heatmap script ([ADR 0004](docs/adr/0004-heatmap-from-harbormaster.md)).
 
 `scripts/check_files.py` accepts only a few kinds of plain text file, each with the line `SPDX-License-Identifier: LGPL-2.1-only` near its top. It cannot tell where a text came from, so that part is up to you.
+
+It reads every new commit, because a file that a later commit deletes stays in the history. If a file like this was ever committed, that branch is not merged: start a new one without it. Run the check before you push, because GitHub [keeps the commits of every pull request](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).

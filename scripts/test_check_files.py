@@ -64,6 +64,7 @@ class WholeRun(unittest.TestCase):
     def commit(self, path, data):
         """Commits the file with this content, or its removal if there is none."""
         file = self.root / path
+        file.parent.mkdir(exist_ok=True)
         file.unlink() if data is None else file.write_bytes(data)
         self.git("add", "--all")
         self.git("commit", "--quiet", "--message", path)
@@ -75,7 +76,7 @@ class WholeRun(unittest.TestCase):
         return status, err.getvalue()
 
     def test_good_files_pass(self):
-        self.commit("b.py", LINE)
+        self.commit("docs/b.md", LINE)
         self.assertEqual(self.run_check(), (0, ""))
 
     def test_a_file_that_is_added_but_not_committed_is_checked(self):

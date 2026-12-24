@@ -29,13 +29,16 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
+          fetch-depth: 0
           persist-credentials: false
       - name: Unit tests
         run: python3 -m unittest discover -s scripts
       - name: Progress map is current
         run: python3 scripts/progress_map.py --check
-      - name: Only text files of known kinds, each with the licence line
-        run: python3 scripts/check_files.py
+      # GitHub runs this on the pull request merged into its base, so HEAD^1 is
+      # the base. This needs the whole history, hence fetch-depth 0.
+      - name: Only text files of known kinds, in every new commit
+        run: python3 scripts/check_files.py HEAD^1
       - name: Format
         run: pipx run --spec "$RUFF" ruff format --check
       - name: Lint
