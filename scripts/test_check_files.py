@@ -95,6 +95,10 @@ class WholeRun(unittest.TestCase):
             self.commit(name, LINE)
             self.assertIn(f"{name!r} is not of a kind", self.run_check()[1])
 
+    def test_a_file_named_like_a_commit_does_not_stop_the_check(self):
+        self.commit("HEAD", LINE)
+        self.assertIn("'HEAD' is not of a kind", self.run_check()[1])
+
     def test_a_file_that_is_added_but_not_committed_is_checked(self):
         (self.root / "box.brep").write_bytes(LINE)
         self.git("add", "--all")
