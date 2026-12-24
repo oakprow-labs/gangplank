@@ -30,7 +30,7 @@ ruff check
 
 The version of [ruff](https://docs.astral.sh/ruff/) is in [ci.yml](.github/workflows/ci.yml).
 
-CI takes `check_files.py` from the branch the pull request goes into, so that a pull request cannot change it for itself. A change to that script, such as a new kind of file, works from the next pull request on.
+CI takes `check_files.py` from the branch the pull request goes into, so that a pull request cannot change it for itself. A change to that script, such as a new kind of file, works from the next pull request on; for pull requests into `main`, once the change is on `main`.
 
 ## What never goes in
 
