@@ -12,7 +12,7 @@ Everyone who wrote part of a change, co-authors included, must agree to [CLA.md]
 
 1. Read [CLA.md](CLA.md). If you agree, say so in a comment on your pull request, from the GitHub account you commit with.
 2. The owner adds your account to [CLA-SIGNED.txt](CLA-SIGNED.txt) on `main`, and brings `main` into `gpullela/dev`.
-3. Run the `cla` check again.
+3. The owner runs the `cla` check again.
 
 Your commits must use an email address that belongs to your GitHub account. You need to agree only once. An open pull request is no promise that it will be reviewed or merged.
 
