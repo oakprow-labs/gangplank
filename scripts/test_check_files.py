@@ -2,6 +2,7 @@
 import contextlib
 import io
 import os
+import re
 import subprocess
 import tempfile
 import unittest
@@ -11,6 +12,10 @@ from unittest import mock
 import check_files
 
 LINE = b"# SPDX-License-Identifier: LGPL-2.1-only\n"
+SCRIPT = Path(check_files.__file__).read_bytes()
+WORKFLOW = Path(__file__).resolve().parent.parent / ".github" / "workflows" / "ci.yml"
+# Without the settings of whoever runs the tests, such as signing and hooks.
+ENV = os.environ | {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
 
 
 class CheckFiles(unittest.TestCase):
@@ -57,9 +62,7 @@ class WholeRun(unittest.TestCase):
         self.git("tag", "base")
 
     def git(self, *args):
-        # Without the settings of whoever runs the tests, such as signing and hooks.
-        env = os.environ | {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
-        subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a", *args], cwd=self.root, env=env, check=True)
+        subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a", *args], cwd=self.root, env=ENV, check=True)
 
     def commit(self, path, data):
         """Commits the file with this content, or its removal if there is none."""
@@ -120,6 +123,53 @@ class WholeRun(unittest.TestCase):
     def test_an_unknown_base_is_an_error(self):
         with self.assertRaises(subprocess.CalledProcessError):
             self.run_check("no-such-branch")
+
+    def start_pull_request(self):
+        """Puts the script on the base. The commits that follow are the pull request's."""
+        self.commit("scripts/check_files.py", SCRIPT)
+        self.git("update-ref", "refs/tags/base", "HEAD")
+
+    def run_ci(self):
+        """Runs the workflow's own command on HEAD merged into the base, as GitHub does for a pull request."""
+        self.git("branch", "pr")
+        self.git("checkout", "--quiet", "--detach", "base")
+        self.git("merge", "--quiet", "--no-ff", "--no-edit", "pr")
+        command = re.search(r"- name: Only text files.*?\n +run: \|?(.*?)\n +- ", WORKFLOW.read_text(), re.DOTALL)[1]
+        done = subprocess.run(["bash", "-ec", command], cwd=self.root, env=ENV, capture_output=True, text=True)
+        return done.returncode, done.stderr
+
+    def test_ci_passes_good_files(self):
+        self.start_pull_request()
+        self.commit("docs/b.md", LINE)
+        self.assertEqual(self.run_ci(), (0, ""))
+
+    def test_a_pull_request_cannot_change_the_check_that_ci_runs_on_it(self):
+        self.start_pull_request()
+        self.commit("scripts/check_files.py", LINE)
+        self.commit("scripts/subprocess.py", LINE + b"raise SystemExit(0)\n")
+        self.commit("box.brep", LINE)
+        self.commit("box.brep", None)
+        status, err = self.run_ci()
+        self.assertEqual(status, 1)
+        self.assertIn("'box.brep' is not of a kind", err)
+
+    def test_a_link_in_place_of_the_scripts_folder_does_not_mislead_ci(self):
+        self.start_pull_request()
+        self.git("rm", "--quiet", "scripts/check_files.py")
+        (self.root / "docs" / "deep").mkdir(parents=True)
+        (self.root / "docs" / "deep" / "check_files.py").write_bytes(SCRIPT)
+        (self.root / "scripts").symlink_to("docs/deep")
+        self.commit("box.brep", LINE)
+        status, err = self.run_ci()
+        self.assertEqual(status, 1)
+        self.assertIn("'box.brep' is not of a kind", err)
+
+    def test_ci_fails_if_the_base_has_no_script(self):
+        self.commit("scripts/check_files.py", SCRIPT)
+        self.assertNotEqual(self.run_ci()[0], 0)
+
+    def test_ci_checks_the_files_before_it_runs_anything_from_the_pull_request(self):
+        self.assertIn("check_files.py", WORKFLOW.read_text().split(" run: ")[1])
 
 
 if __name__ == "__main__":
