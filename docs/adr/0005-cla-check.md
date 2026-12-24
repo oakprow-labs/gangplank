@@ -28,7 +28,7 @@ The `cla` job runs `scripts/cla_check.py` on every pull request. It fails unless
 - A new name goes on the list in `main` first, and then `main` is merged into `gpullela/dev`. Otherwise the next pull request from `gpullela/dev` into `main` fails.
 - Revisit: when the first outside author wants to contribute.
 
-Edit (2026-12-24): The exception for the first pull request is gone, because every branch has the script now. "That the checks were left alone" is no longer true of `scripts/check_files.py`: CI now runs the base branch's copy, before anything the pull request brings, so a pull request can change neither that script nor what it imports. Without a script on the base branch, that check fails too. What a pull request can still switch off:
+Edit (2026-12-24): The exception for the first pull request is gone, because every branch has the script now. The point "That the checks were left alone" above no longer holds for `scripts/check_files.py`: CI now runs the base branch's copy of it, before anything the pull request brings, so a pull request cannot change that script, or what it imports, for its own check. Without the script on the base branch, that check fails too. What a pull request can still switch off:
 - **Every check, by changing `.github/workflows/`**, because GitHub runs the pull request's own version. Whoever merges must still look at every change there.
 - **The unit tests, the progress map check, the format check and the lint, even without that**, because they run code and settings that come with the pull request: `scripts/` and `pyproject.toml`. The file check, the `cla` job and the `gate` job run nothing from it.
 
