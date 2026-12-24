@@ -28,3 +28,4 @@ The percentage of an area is the mean weight of its features. No release is plan
 | results | Record of the commit and the OCCT version | missing | none | not written |
 | results | List of packages by name and version | missing | none | not written |
 | repo | CI: format, lint, tests, file check, this page's picture | unchecked | none | `scripts/test_check_files.py`, `scripts/test_progress_map.py`: small cases worked by hand; the workflow has not run on `main` yet |
+| repo | CLA check | unchecked | none | `scripts/test_cla_check.py`: made-up accounts; it has not met a real outside pull request yet |
