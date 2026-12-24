@@ -67,9 +67,9 @@ Whoever runs gangplank installs OCCT, with the Python package `ocp` from conda-f
 
 Anything taken from OCCT, `ocp`, VTK or FreeImage; CAD models, `.brep` files included; OCCT's log output; built programs, container images and bundles; code from rcad-kernel. The full list is in [CONTRIBUTING.md](../CONTRIBUTING.md).
 
-## Out of scope
+## Out of scope for now
 
-- Reading CAD files made by other programs, or converting between formats.
+- Reading CAD files made by other programs.
 - A general way to use OCCT from Python: that is what `ocp` is.
 - Deciding whether rcad-kernel is right. gangplank only writes files and numbers; rcad-kernel's tests compare them.
 - Speed, drawings on screen, and a published package.
