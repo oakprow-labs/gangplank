@@ -35,6 +35,6 @@ The version of [ruff](https://docs.astral.sh/ruff/) is in [ci.yml](.github/workf
 - Files, headers or help texts from Open CASCADE, `ocp`, VTK or FreeImage.
 - CAD models of any kind, `.brep` files included, and Open CASCADE's log output.
 - Built programs, container images and bundles.
-- Code copied from other projects, rcad-kernel included.
+- Code from rcad-kernel, or copied from any other project. The one exception is the heatmap script ([ADR 0004](docs/adr/0004-heatmap-from-harbormaster.md)).
 
 `scripts/check_files.py` accepts only a few kinds of plain text file, each with the line `SPDX-License-Identifier: LGPL-2.1-only` near its top. It cannot tell where a text came from, so that part is up to you.
