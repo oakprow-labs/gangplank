@@ -57,10 +57,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          path: pr
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
           ref: refs/heads/${{ github.base_ref }}
           path: base
           persist-credentials: false
@@ -72,15 +68,11 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_AUTHOR_ID: ${{ github.event.pull_request.user.id }}
         run: |
-          # The base branch's script and list, so a PR cannot change them for
-          # itself. The repo's first commit has no script, so the PR onto that
-          # one commit uses its own.
-          script=base/scripts/cla_check.py
+          # The base branch's script and list, so a PR cannot change them for itself.
           base=$(git -C base rev-parse HEAD)
-          [ "$base" != 9920477c5a4ffb85928ab4a7cd9c4583510aa863 ] || script=pr/scripts/cla_check.py
           gh api --paginate "repos/$REPO/compare/$base...$HEAD?per_page=100" \
             --jq '{total_commits, commits}' > commits.jsonl
-          python3 -I "$script" base/CLA-SIGNED.txt commits.jsonl
+          python3 -I base/scripts/cla_check.py base/CLA-SIGNED.txt commits.jsonl
 
   # The one check to require, shown as "gate". GitHub counts a skipped job as
   # passed, so requiring the jobs by name could pass with checks that never
