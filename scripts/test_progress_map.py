@@ -50,11 +50,11 @@ class ProgressMap(unittest.TestCase):
         self.assertEqual(set(out), {"map-light.svg", "map-dark.svg"})
         self.assertNotEqual(out["map-light.svg"], out["map-dark.svg"])
 
-    def test_squarify_fills_its_rectangle_without_overlap(self):
+    def test_squarify_fills_its_rectangle_with_equal_tiles(self):
         tiles = pm.squarify([1.0] * 7, (0.0, 0.0, 300.0, 200.0))
         self.assertEqual(len(tiles), 7)
-        self.assertAlmostEqual(sum(w * h for _, _, w, h in tiles), 300.0 * 200.0, places=6)
         for i, (x, y, w, h) in enumerate(tiles):
+            self.assertAlmostEqual(w * h, 300.0 * 200.0 / 7, places=6)
             self.assertGreaterEqual(x, -1e-9)
             self.assertGreaterEqual(y, -1e-9)
             self.assertLessEqual(x + w, 300.0 + 1e-9)
