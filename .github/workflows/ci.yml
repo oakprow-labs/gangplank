@@ -38,7 +38,7 @@ jobs:
       # link in. This needs the whole history, hence fetch-depth 0.
       - name: Only text files of known kinds, in every new commit
         run: |
-          git show HEAD^1:scripts/check_files.py > .git/check_files.py
+          git show HEAD^1:scripts/check_files.py -- > .git/check_files.py
           python3 -I .git/check_files.py HEAD^1
       - name: Unit tests
         run: python3 -m unittest discover -s scripts
