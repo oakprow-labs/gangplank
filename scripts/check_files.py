@@ -66,7 +66,7 @@ def main(argv):
     (base,) = argv
     now = dict.fromkeys(entries("ls-files", "--stage"), "")
     past = {}
-    for commit in git("rev-list", "--reverse", "HEAD", f"^{base}").decode().split():
+    for commit in git("rev-list", "--reverse", "HEAD", f"^{base}", "--").decode().split():
         for entry in entries("ls-tree", "-r", commit):
             past.setdefault(entry, f", in commit {commit}: start a new branch without it")
     bad = 0
