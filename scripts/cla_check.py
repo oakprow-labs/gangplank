@@ -30,7 +30,8 @@ def read_signed(text):
 
 
 def read_commits(text):
-    pages = [json.loads(line) for line in text.splitlines()]
+    # Not splitlines(): GitHub's answer may hold other line break characters in a message.
+    pages = [json.loads(line) for line in text.split("\n") if line]
     commits = {commit["sha"]: commit for page in pages for commit in page["commits"]}
     if not commits or len(commits) != pages[0]["total_commits"]:
         raise ValueError("GitHub did not list every commit of the pull request")
