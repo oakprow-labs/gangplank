@@ -185,7 +185,9 @@ class WholeRun(unittest.TestCase):
         self.git("checkout", "--quiet", "--detach", "base")
         self.git("merge", "--quiet", "--no-ff", "--no-edit", "pr")
         command = re.search(r"- name: Only text files.*?\n +run: \|?(.*?)\n +- ", WORKFLOW.read_text(), re.DOTALL)[1]
-        done = subprocess.run(["bash", "-ec", command], cwd=self.root, env=ENV, capture_output=True, text=True)
+        # The setting would let Python import the pull request's files, if the command did not refuse it.
+        env = ENV | {"PYTHONPATH": "scripts"}
+        done = subprocess.run(["bash", "-ec", command], cwd=self.root, env=env, capture_output=True, text=True)
         return done.returncode, done.stderr
 
     def test_ci_passes_good_files(self):
