@@ -10,7 +10,7 @@ The states and their weights are the ones [harbormaster](https://github.com/oakp
 | State | Weight | Meaning |
 |---|---|---|
 | verified | 1 | A test checks it against something outside gangplank: a formula, or values worked by hand. |
-| unchecked | ½ | It is written, but nothing outside gangplank has checked it, or not in real use. |
+| unchecked | ½ | It is written, but nothing outside gangplank has checked it, or it has not met real use yet. |
 | partial | ¼ | Part of it is written. |
 | broken | 0 | It is known to give wrong results. |
 | missing | 0 | Nothing is written yet. |
@@ -24,7 +24,7 @@ The percentage of an area is the mean weight of its features. No release is plan
 | shapes | Box, box with a round hole, cylinder, cone, torus | missing | none | not written |
 | shapes | One body with a spline face | missing | none | not written |
 | results | A text `.brep` file for each shape | missing | none | not written |
-| results | Validity, volume and area in `results.json` | missing | none | not written |
+| results | Validity, volume and area of each shape | missing | none | not written |
 | results | Record of the commit and the OCCT version | missing | none | not written |
 | results | List of packages by name and version | missing | none | not written |
 | repo | CI: format, lint, tests, file check, this page's picture | unchecked | none | `scripts/test_check_files.py`, `scripts/test_progress_map.py`: small cases worked by hand; the workflow has not run on `main` yet |

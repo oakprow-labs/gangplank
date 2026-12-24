@@ -12,7 +12,7 @@
 <rect x="100.0" y="48.0" width="97.0" height="99.0" rx="2" fill="#444c56" stroke="#0d1117" stroke-width="2"><title>One body with a spline face: missing</title></rect>
 <text x="205.0" y="43.0" font-size="11.5" font-weight="600" fill="#e6edf3">results</text><text x="395.0" y="43.0" font-size="11.5" text-anchor="end" fill="#e6edf3">0%</text>
 <rect x="203.0" y="48.0" width="97.0" height="49.5" rx="2" fill="#444c56" stroke="#0d1117" stroke-width="2"><title>A text `.brep` file for each shape: missing</title></rect>
-<rect x="203.0" y="97.5" width="97.0" height="49.5" rx="2" fill="#444c56" stroke="#0d1117" stroke-width="2"><title>Validity, volume and area in `results.json: missing</title></rect>
+<rect x="203.0" y="97.5" width="97.0" height="49.5" rx="2" fill="#444c56" stroke="#0d1117" stroke-width="2"><title>Validity, volume and area of each shape: missing</title></rect>
 <rect x="300.0" y="48.0" width="97.0" height="49.5" rx="2" fill="#444c56" stroke="#0d1117" stroke-width="2"><title>Record of the commit and the OCCT version: missing</title></rect>
 <rect x="300.0" y="97.5" width="97.0" height="49.5" rx="2" fill="#444c56" stroke="#0d1117" stroke-width="2"><title>List of packages by name and version: missing</title></rect>
 <text x="405.0" y="43.0" font-size="11.5" font-weight="600" fill="#e6edf3">repo</text><text x="595.0" y="43.0" font-size="11.5" text-anchor="end" fill="#e6edf3">50%</text>
