@@ -1,0 +1,4 @@
+# SPDX-License-Identifier: LGPL-2.1-only
+# The GitHub accounts that have agreed to CLA.md, one on each line:
+#   login  account number  link to where they agreed
+# `gh api users/LOGIN --jq .id` prints the number. The owner adds the lines.
