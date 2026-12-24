@@ -51,7 +51,8 @@ class ClaCheck(unittest.TestCase):
             self.assertEqual(self.run_check(account, page(commit("a1", account)))[0], 0, login)
 
     def test_an_account_on_the_list_passes_whatever_the_case_of_its_login(self):
-        self.assertEqual(self.run_check(ANN, page(commit("a1", ANN), commit("a2", OWNER)))[0], 0)
+        shouting = {"login": "ANN", "id": 101}
+        self.assertEqual(self.run_check(shouting, page(commit("a1", shouting), commit("a2", OWNER)))[0], 0)
 
     def test_an_author_who_has_not_signed_fails_even_with_signed_commits(self):
         status, out = self.run_check(BOB, page(commit("a1", ANN)))
@@ -84,6 +85,11 @@ class ClaCheck(unittest.TestCase):
     def test_every_page_of_commits_is_read(self):
         pages = page(commit("a1", ANN), total=2) + page(commit("b2", BOB), total=2)
         self.assertIn("commit b2: bob", self.run_check(ANN, pages)[1])
+
+    def test_a_line_break_character_in_a_commit_message_is_no_new_page(self):
+        pages = page(commit("a1", ANN) | {"message": "one\u0085two\u2028three"})
+        pages = json.dumps(json.loads(pages), ensure_ascii=False) + "\n"
+        self.assertEqual(self.run_check(ANN, pages)[0], 0)
 
     def test_an_incomplete_or_empty_list_of_commits_is_an_error(self):
         for commits in (page(commit("a1", ANN), total=2), page(commit("a1", ANN), commit("a1", ANN)), page(), ""):
