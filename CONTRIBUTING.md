@@ -24,7 +24,7 @@ CI runs these. The first three need only git, bash and Python 3.12 or newer; non
 python3 -m unittest discover -s scripts
 python3 scripts/progress_map.py --check
 python3 scripts/check_files.py origin/gpullela/dev
-ruff format --check
+ruff format --diff
 ruff check
 ```
 
