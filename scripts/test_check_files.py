@@ -1,5 +1,12 @@
 # SPDX-License-Identifier: LGPL-2.1-only
+import contextlib
+import io
+import os
+import subprocess
+import tempfile
 import unittest
+from pathlib import Path
+from unittest import mock
 
 import check_files
 
@@ -38,6 +45,76 @@ class CheckFiles(unittest.TestCase):
     def test_legal_texts_by_others_need_no_line(self):
         self.assertIsNone(self.problem("LICENSE", b"text"))
         self.assertIsNone(self.problem("CLA.md", b"text"))
+
+
+class WholeRun(unittest.TestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.root = Path(folder.name)
+        self.git("init", "--quiet")
+        self.commit("a.md", LINE)
+        self.git("tag", "base")
+
+    def git(self, *args):
+        # Without the settings of whoever runs the tests, such as signing and hooks.
+        env = os.environ | {"GIT_CONFIG_GLOBAL": os.devnull, "GIT_CONFIG_NOSYSTEM": "1"}
+        subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a", *args], cwd=self.root, env=env, check=True)
+
+    def commit(self, path, data):
+        """Commits the file with this content, or its removal if there is none."""
+        file = self.root / path
+        file.unlink() if data is None else file.write_bytes(data)
+        self.git("add", "--all")
+        self.git("commit", "--quiet", "--message", path)
+
+    def run_check(self, base="base"):
+        err = io.StringIO()
+        with mock.patch.object(check_files, "ROOT", self.root), contextlib.redirect_stderr(err):
+            status = check_files.main([base])
+        return status, err.getvalue()
+
+    def test_good_files_pass(self):
+        self.commit("b.py", LINE)
+        self.assertEqual(self.run_check(), (0, ""))
+
+    def test_a_file_that_is_added_but_not_committed_is_checked(self):
+        (self.root / "box.brep").write_bytes(LINE)
+        self.git("add", "--all")
+        status, err = self.run_check()
+        self.assertEqual(status, 1)
+        self.assertIn("'box.brep' is not of a kind", err)
+
+    def test_a_file_that_a_later_commit_deletes_is_still_refused(self):
+        self.commit("box.brep", LINE)
+        self.commit("box.brep", None)
+        status, err = self.run_check()
+        self.assertEqual(status, 1)
+        self.assertIn("'box.brep' is not of a kind", err)
+        self.assertIn("in commit", err)
+
+    def test_it_is_still_refused_after_a_merge_commit(self):
+        self.git("checkout", "--quiet", "-b", "side")
+        self.commit("box.brep", LINE)
+        self.commit("box.brep", None)
+        self.git("checkout", "--quiet", "--detach", "base")
+        self.git("merge", "--quiet", "--no-ff", "--no-edit", "side")
+        self.assertEqual(self.run_check("HEAD^1")[0], 1)
+
+    def test_commits_that_are_on_the_base_already_are_not_read(self):
+        self.commit("box.brep", LINE)
+        self.commit("box.brep", None)
+        self.assertEqual(self.run_check("HEAD")[0], 0)
+
+    def test_a_licence_line_may_be_added_by_a_later_commit(self):
+        self.commit("b.py", b"")
+        self.assertEqual(self.run_check()[0], 1)
+        self.commit("b.py", LINE)
+        self.assertEqual(self.run_check()[0], 0)
+
+    def test_an_unknown_base_is_an_error(self):
+        with self.assertRaises(subprocess.CalledProcessError):
+            self.run_check("no-such-branch")
 
 
 if __name__ == "__main__":
