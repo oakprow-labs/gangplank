@@ -12,7 +12,7 @@ on:
 # A new push to a PR cancels its run still in progress; a push to a branch is
 # never cancelled by another.
 concurrency:
-  group: ci-${{ github.event.pull_request.number || github.sha }}
+  group: ci-${{ github.ref }}-${{ github.event.pull_request.number || github.sha }}
   cancel-in-progress: true
 
 permissions:
@@ -68,10 +68,11 @@ jobs:
           PR_AUTHOR_ID: ${{ github.event.pull_request.user.id }}
         run: |
           # The base branch's script and list, so a PR cannot change them for
-          # itself. Only the first PR finds no script there and uses its own.
+          # itself. The repo's first commit has no script, so the PR onto that
+          # one commit uses its own.
           script=base/scripts/cla_check.py
-          [ -f "$script" ] || script=pr/scripts/cla_check.py
           base=$(git -C base rev-parse HEAD)
+          [ "$base" != 9920477c5a4ffb85928ab4a7cd9c4583510aa863 ] || script=pr/scripts/cla_check.py
           gh api --paginate "repos/$REPO/compare/$base...$HEAD?per_page=100" \
             --jq '{total_commits, commits}' > commits.jsonl
           python3 -I "$script" base/CLA-SIGNED.txt commits.jsonl
