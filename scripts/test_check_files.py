@@ -87,6 +87,14 @@ class WholeRun(unittest.TestCase):
         self.commit("docs/é.md", LINE)
         self.assertEqual(self.run_check(), (0, ""))
 
+    def test_a_name_with_a_tab_a_newline_quotes_or_a_backslash_is_read_whole(self):
+        for name in ("a\tb", "a\nb", 'a"b', "a'b", "a\\b"):
+            self.commit(f"{name}.md", LINE)
+            self.assertEqual(self.run_check(), (0, ""), name)
+        for name in ("c\td.brep", "c\nd.brep", 'c"d.brep', "c\\d.brep"):
+            self.commit(name, LINE)
+            self.assertIn(f"{name!r} is not of a kind", self.run_check()[1])
+
     def test_a_file_that_is_added_but_not_committed_is_checked(self):
         (self.root / "box.brep").write_bytes(LINE)
         self.git("add", "--all")
@@ -109,6 +117,25 @@ class WholeRun(unittest.TestCase):
         self.git("checkout", "--quiet", "--detach", "base")
         self.git("merge", "--quiet", "--no-ff", "--no-edit", "side")
         self.assertEqual(self.run_check("HEAD^1")[0], 1)
+
+    def test_it_is_still_refused_when_a_branch_merged_along_the_way_deleted_it(self):
+        self.git("checkout", "--quiet", "-b", "side")
+        self.commit("box.brep", LINE)
+        self.commit("box.brep", None)
+        self.git("checkout", "--quiet", "--detach", "base")
+        self.commit("b.md", LINE)
+        self.git("merge", "--quiet", "--no-edit", "side")
+        self.commit("c.md", LINE)
+        self.assertIn("'box.brep' is not of a kind", self.run_check()[1])
+
+    def test_a_file_that_only_a_merge_commit_adds_is_still_refused(self):
+        self.git("checkout", "--quiet", "-b", "side")
+        self.commit("b.md", LINE)
+        self.git("checkout", "--quiet", "--detach", "base")
+        self.git("merge", "--quiet", "--no-ff", "--no-commit", "side")
+        self.commit("box.brep", LINE)
+        self.commit("box.brep", None)
+        self.assertIn("'box.brep' is not of a kind", self.run_check()[1])
 
     def test_commits_that_are_on_the_base_already_are_not_read(self):
         self.commit("box.brep", LINE)
@@ -133,6 +160,11 @@ class WholeRun(unittest.TestCase):
     def test_a_name_that_is_not_utf_8_is_refused(self):
         blob = self.git("rev-parse", "HEAD:a.md")
         self.assert_entry_is_refused("100644", blob, b"caf\xe9.md", r"'caf\udce9.md' has a name that is not UTF-8")
+
+    def test_a_link_and_a_submodule_are_refused(self):
+        blob = self.git("rev-parse", "HEAD:a.md")
+        self.assert_entry_is_refused("120000", blob, "b.md", "'b.md' is not a plain file")
+        self.assert_entry_is_refused("160000", "1" * 40, "c.md", "'c.md' is not a plain file")
 
     def test_an_unknown_base_is_an_error(self):
         with self.assertRaises(subprocess.CalledProcessError):
