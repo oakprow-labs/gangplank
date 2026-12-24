@@ -18,17 +18,19 @@ Your commits must use an email address that belongs to your GitHub account. You 
 
 ## Checks
 
-CI runs these. The first three need only git and Python 3.12 or newer; none needs Open CASCADE.
+CI runs these. The first three need only git, bash and Python 3.12 or newer; none needs Open CASCADE.
 
 ```
 python3 -m unittest discover -s scripts
 python3 scripts/progress_map.py --check
 python3 scripts/check_files.py origin/gpullela/dev
-ruff format --check
+ruff format --diff
 ruff check
 ```
 
 The version of [ruff](https://docs.astral.sh/ruff/) is in [ci.yml](.github/workflows/ci.yml).
+
+CI takes `check_files.py` from the branch the pull request goes into, so that a pull request cannot change it for itself. A change to that script, such as a new kind of file, works from the next pull request on; for pull requests into `main`, once the change is on `main`.
 
 ## What never goes in
 

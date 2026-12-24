@@ -27,6 +27,10 @@ def problem(path, mode, data, past=False):
     """What is wrong with one committed file, or None."""
     if mode not in ("100644", "100755"):
         return "is not a plain file"
+    try:
+        path.encode()
+    except UnicodeEncodeError:
+        return "has a name that is not UTF-8"
     if path not in NAMES | LEGAL_TEXTS and PurePosixPath(path).suffix not in KINDS:
         return "is not of a kind on the allow list in scripts/check_files.py"
     try:
@@ -47,8 +51,11 @@ def git(*args):
 
 
 def entries(*listing):
-    """The path, mode and blob of every file in one of git's listings."""
-    for entry in git(*listing, "-z").decode().split("\0")[:-1]:
+    """The path, mode and blob of every file in one of git's listings.
+
+    Bytes of a path that are not UTF-8 are kept, in a form that problem() cannot encode again.
+    """
+    for entry in git(*listing, "-z").decode(errors="surrogateescape").split("\0")[:-1]:
         info, path = entry.split("\t", 1)
         mode, *rest = info.split()
         # ls-files gives the blob and a stage number, ls-tree a type and the blob.
@@ -59,7 +66,7 @@ def main(argv):
     (base,) = argv
     now = dict.fromkeys(entries("ls-files", "--stage"), "")
     past = {}
-    for commit in git("rev-list", "--reverse", "HEAD", f"^{base}").decode().split():
+    for commit in git("rev-list", "--reverse", "HEAD", f"^{base}", "--").decode().split():
         for entry in entries("ls-tree", "-r", commit):
             past.setdefault(entry, f", in commit {commit}: start a new branch without it")
     bad = 0

@@ -31,14 +31,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Before anything the pull request brings can run. GitHub merges the pull
+      # request into its base for this, so HEAD^1 is the base. The base's copy of
+      # the script runs, and -I keeps it from importing files of the repo. The
+      # copy goes into .git, the one folder that no commit can put a file or a
+      # link in. This needs the whole history, hence fetch-depth 0.
+      - name: Only text files of known kinds, in every new commit
+        run: |
+          git show HEAD^1:scripts/check_files.py -- > .git/check_files.py
+          python3 -I .git/check_files.py HEAD^1
       - name: Unit tests
         run: python3 -m unittest discover -s scripts
       - name: Progress map is current
         run: python3 scripts/progress_map.py --check
-      # GitHub runs this on the pull request merged into its base, so HEAD^1 is
-      # the base. This needs the whole history, hence fetch-depth 0.
-      - name: Only text files of known kinds, in every new commit
-        run: python3 scripts/check_files.py HEAD^1
       - name: Format
         run: pipx run --spec "$RUFF" ruff format --diff
       - name: Lint
@@ -52,10 +57,6 @@ jobs:
     steps:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
         with:
-          path: pr
-          persist-credentials: false
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
-        with:
           ref: refs/heads/${{ github.base_ref }}
           path: base
           persist-credentials: false
@@ -67,15 +68,11 @@ jobs:
           PR_AUTHOR: ${{ github.event.pull_request.user.login }}
           PR_AUTHOR_ID: ${{ github.event.pull_request.user.id }}
         run: |
-          # The base branch's script and list, so a PR cannot change them for
-          # itself. The repo's first commit has no script, so the PR onto that
-          # one commit uses its own.
-          script=base/scripts/cla_check.py
+          # The base branch's script and list, so a PR cannot change them for itself.
           base=$(git -C base rev-parse HEAD)
-          [ "$base" != 9920477c5a4ffb85928ab4a7cd9c4583510aa863 ] || script=pr/scripts/cla_check.py
           gh api --paginate "repos/$REPO/compare/$base...$HEAD?per_page=100" \
             --jq '{total_commits, commits}' > commits.jsonl
-          python3 -I "$script" base/CLA-SIGNED.txt commits.jsonl
+          python3 -I base/scripts/cla_check.py base/CLA-SIGNED.txt commits.jsonl
 
   # The one check to require, shown as "gate". GitHub counts a skipped job as
   # passed, so requiring the jobs by name could pass with checks that never
