@@ -79,6 +79,10 @@ class WholeRun(unittest.TestCase):
         self.commit("docs/b.md", LINE)
         self.assertEqual(self.run_check(), (0, ""))
 
+    def test_a_name_with_other_letters_passes(self):
+        self.commit("docs/é.md", LINE)
+        self.assertEqual(self.run_check(), (0, ""))
+
     def test_a_file_that_is_added_but_not_committed_is_checked(self):
         (self.root / "box.brep").write_bytes(LINE)
         self.git("add", "--all")
