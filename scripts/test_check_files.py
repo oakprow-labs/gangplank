@@ -62,7 +62,8 @@ class WholeRun(unittest.TestCase):
         self.git("tag", "base")
 
     def git(self, *args):
-        subprocess.run(["git", "-c", "user.name=a", "-c", "user.email=a", *args], cwd=self.root, env=ENV, check=True)
+        command = ["git", "-c", "user.name=a", "-c", "user.email=a", *args]
+        return subprocess.run(command, cwd=self.root, env=ENV, stdout=subprocess.PIPE, check=True).stdout.strip()
 
     def commit(self, path, data):
         """Commits the file with this content, or its removal if there is none."""
@@ -119,6 +120,19 @@ class WholeRun(unittest.TestCase):
         self.assertEqual(self.run_check()[0], 1)
         self.commit("b.py", LINE)
         self.assertEqual(self.run_check()[0], 0)
+
+    def assert_entry_is_refused(self, mode, blob, path, message):
+        """Checks one entry of git's index, which need not be a file on disk, before and after its removal."""
+        self.git("update-index", "--add", "--cacheinfo", mode, blob, path)
+        self.git("commit", "--quiet", "--message", "add")
+        self.assertIn(f"{message}\n", self.run_check()[1])
+        self.git("rm", "--quiet", "--cached", path)
+        self.git("commit", "--quiet", "--message", "remove")
+        self.assertIn(f"{message}, in commit", self.run_check()[1])
+
+    def test_a_name_that_is_not_utf_8_is_refused(self):
+        blob = self.git("rev-parse", "HEAD:a.md")
+        self.assert_entry_is_refused("100644", blob, b"caf\xe9.md", r"'caf\udce9.md' has a name that is not UTF-8")
 
     def test_an_unknown_base_is_an_error(self):
         with self.assertRaises(subprocess.CalledProcessError):
