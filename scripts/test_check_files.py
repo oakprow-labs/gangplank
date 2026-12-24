@@ -216,6 +216,11 @@ class WholeRun(unittest.TestCase):
         self.assertEqual(status, 1)
         self.assertIn("'box.brep' is not of a kind", err)
 
+    def test_a_path_named_like_the_base_s_script_does_not_stop_ci(self):
+        self.start_pull_request()
+        self.commit("HEAD^1:scripts/check_files.py", LINE)
+        self.assertEqual(self.run_ci(), (0, ""))
+
     def test_ci_fails_if_the_base_has_no_script(self):
         self.commit("scripts/check_files.py", SCRIPT)
         self.assertNotEqual(self.run_ci()[0], 0)
