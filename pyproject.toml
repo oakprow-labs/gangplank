@@ -1,0 +1,14 @@
+# SPDX-License-Identifier: LGPL-2.1-only
+[project]
+name = "gangplank"
+version = "0.0.0"
+description = "Runs Open CASCADE on simple shapes and records what it finds"
+requires-python = ">=3.12"
+license = "LGPL-2.1-only"
+license-files = ["LICENSE"]
+
+[tool.ruff]
+line-length = 120
+
+[tool.ruff.lint]
+select = ["E4", "E7", "E9", "F", "I", "UP"]

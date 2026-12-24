@@ -1,0 +1,7 @@
+# SPDX-License-Identifier: LGPL-2.1-only
+__pycache__/
+*.pyc
+.venv/
+.ruff_cache/
+# What gangplank writes. Shapes and results are never committed.
+/out/
