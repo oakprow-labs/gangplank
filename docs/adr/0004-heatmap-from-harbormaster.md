@@ -13,7 +13,7 @@ What changed:
 - one map, light and dark: no score badge, no map for the next release, and no `Next release` line on the page;
 - 600 × 150 instead of 900 × 540, for a handful of rows;
 - the licence line in the script and in the pictures;
-- the score is worked out for one area at a time, and the code is laid out by ruff.
+- the score is worked out for one area at a time, and the code is laid out as ruff wants it.
 
 The table, the states, the weights, the colours and the layout are the same.
 

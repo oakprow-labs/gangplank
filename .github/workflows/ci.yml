@@ -40,7 +40,7 @@ jobs:
       - name: Only text files of known kinds, in every new commit
         run: python3 scripts/check_files.py HEAD^1
       - name: Format
-        run: pipx run --spec "$RUFF" ruff format --check
+        run: pipx run --spec "$RUFF" ruff format --diff
       - name: Lint
         run: pipx run --spec "$RUFF" ruff check
 
