@@ -31,14 +31,19 @@ jobs:
         with:
           fetch-depth: 0
           persist-credentials: false
+      # Before anything the pull request brings can run. GitHub merges the pull
+      # request into its base for this, so HEAD^1 is the base. The base's copy of
+      # the script runs, and -I keeps it from importing files of the repo. The
+      # copy goes into .git, the one folder that no commit can put a file or a
+      # link in. This needs the whole history, hence fetch-depth 0.
+      - name: Only text files of known kinds, in every new commit
+        run: |
+          git show HEAD^1:scripts/check_files.py > .git/check_files.py
+          python3 -I .git/check_files.py HEAD^1
       - name: Unit tests
         run: python3 -m unittest discover -s scripts
       - name: Progress map is current
         run: python3 scripts/progress_map.py --check
-      # GitHub runs this on the pull request merged into its base, so HEAD^1 is
-      # the base. This needs the whole history, hence fetch-depth 0.
-      - name: Only text files of known kinds, in every new commit
-        run: python3 scripts/check_files.py HEAD^1
       - name: Format
         run: pipx run --spec "$RUFF" ruff format --diff
       - name: Lint
