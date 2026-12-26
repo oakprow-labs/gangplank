@@ -15,7 +15,7 @@ import sys
 from pathlib import Path, PurePosixPath
 
 KINDS = {".md", ".py", ".svg", ".toml", ".yml"}
-NAMES = {".gitignore", "CLA-SIGNED.txt"}
+NAMES = {".github/CODEOWNERS", ".gitignore", "CLA-SIGNED.txt"}
 # Legal texts written by others, so they do not carry our licence line.
 LEGAL_TEXTS = {"LICENSE", "CLA.md"}
 LICENCE_LINE = re.compile(r"SPDX-License-Identifier: LGPL-2\.1-only( -->)?$")
