@@ -11,7 +11,7 @@ There was no `CODEOWNERS` file. `main` needs one approval, from anybody with wri
 
 - `.github/CODEOWNERS` names `@gpullela` for every file.
 - The lines for `.github/`, the workflows and the file itself stand last, so that a line added above them cannot give these to somebody else.
-- The ruleset of `main` asks for a code owner's approval. That of `gpullela/dev` does not: what is merged there reaches `main` only through a pull request that the owner approves.
+- A code owner's approval is meant for `main` only. An administrator switches it on by hand in the ruleset of `main`; on 2026-12-26 it was still off. The ruleset of `gpullela/dev` does not ask for it.
 
 ## Rejected
 
@@ -21,8 +21,10 @@ There was no `CODEOWNERS` file. `main` needs one approval, from anybody with wri
 
 ## Consequences
 
-- The file asks for reviews. The ruleset of `main` enforces them. It is not in the repository, and only an administrator can change it.
+- The file only asks for reviews. They are enforced once the file is on `main` and "Require review from Code Owners" is on in its ruleset. That setting is not in the repository, and only an administrator can change it.
+- Until the ruleset of `main` also dismisses stale approvals, a commit pushed after the approval is merged with it.
+- A pull request into `main` that the only owner opens cannot get the approval, because GitHub does not let authors approve their own.
 - A change to `.github/` can be merged into `gpullela/dev` without the owner. If that should end, the ["Required reviewers" rule](https://docs.github.com/en/repositories/configuring-branches-and-merges-in-your-repository/managing-rulesets/available-rules-for-rulesets) can ask a team for file patterns.
 - An owner without write access is ignored by GitHub.
 
-Revisit: when somebody else gets write access or should own a part of the code; add a line above the last block.
+Revisit: when another person gets write access or should own a part of the code; add a line above the last block.
