@@ -23,11 +23,29 @@ class CheckFiles(unittest.TestCase):
         return check_files.problem(path, mode, data)
 
     def test_a_text_file_of_a_known_kind_with_the_line_passes(self):
-        for path in ("a.py", "docs/a.md", ".github/workflows/a.yml", "pyproject.toml", "map.svg", ".gitignore"):
+        for path in (
+            "a.py",
+            "docs/a.md",
+            ".github/workflows/a.yml",
+            "pyproject.toml",
+            "map.svg",
+            ".gitignore",
+            ".github/CODEOWNERS",
+        ):
             self.assertIsNone(self.problem(path), path)
 
     def test_any_other_kind_is_refused(self):
-        for path in ("box.brep", "out/box", "a.txt", "a.md.zip", "a.PY", "lib.so", "docs/.gitignore", "docs/LICENSE"):
+        for path in (
+            "box.brep",
+            "out/box",
+            "a.txt",
+            "a.md.zip",
+            "a.PY",
+            "lib.so",
+            "docs/.gitignore",
+            "docs/LICENSE",
+            "docs/CODEOWNERS",
+        ):
             self.assertIn("allow list", self.problem(path), path)
 
     def test_a_binary_file_under_a_known_name_is_refused(self):
